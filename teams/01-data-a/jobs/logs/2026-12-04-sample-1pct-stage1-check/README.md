@@ -107,6 +107,6 @@ It checks all 86 shards in 1.94 s on one laptop. The download's `SHA256SUMS` pas
 the 80 public shards are the same files.
 
 `--allow-no-header-sha` is needed because `sample-1pct` was written on 2 Dec, before R5 (#1349) put the tokenizer's
-sha256 in header slots 3–10. Without it the checker names each of the 86 shards. Shards written after #1349 are
-checked without the flag.
+sha256 in header slots 3–10. Without it, the strict check reports 86 problems: each is a shard from before R5, with
+no tokenizer sha256 in its header. Shards written after #1349 are checked without the flag.
 ````
