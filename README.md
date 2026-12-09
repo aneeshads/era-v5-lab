@@ -3,11 +3,12 @@
 On the gold sets of math-finemath and sci-finepdfs, cleaner v1.5 changes or drops more gold documents than the harm
 test allows ([#1609](https://github.com/theschoolofai/era-v5-lab/pull/1609)). TSAI has not waived these failures. It
 asked for a second reader's check, the same check that [#1449](https://github.com/theschoolofai/era-v5-lab/pull/1449)
-records for en-nemotroncc. This sheet is that check.
+records for en-nemotroncc. These sheets are that check, one for each pack.
 
-| Sheet | Packs | Documents | Rows |
+| Sheet | Pack | Documents | Rows |
 |---|---|---|---|
-| [`gold_reading_sheet.csv`](gold_reading_sheet.csv) | `math-finemath`, `sci-finepdfs` | 7: 2 in math-finemath, 5 in sci-finepdfs | 14 |
+| [`math-finemath_reading_sheet.csv`](math-finemath_reading_sheet.csv) | `math-finemath` | 2 of its 86 gold documents | 2 |
+| [`sci-finepdfs_reading_sheet.csv`](sci-finepdfs_reading_sheet.csv) | `sci-finepdfs` | 5 of its 202 gold documents | 12 |
 
 Each row is one change. A fixed document has one row for each changed line. A dropped document has one row with its
 whole text. Every change that the cleaner makes to these 7 documents is a row, and nothing else in them changes.
@@ -19,7 +20,7 @@ whole text. Every change that the cleaner makes to these 7 documents is a row, a
 - `⏎` is a line break.
 - `rule` is the cleaner rule that makes the change. `v15_action` is what cleaner v1.5 does to the whole document:
   `fix` (kept, with the change) or `drop`.
-- The text of row 5 is in Finnish: it is the document's abstract.
+- The text of row 3 of the sci-finepdfs sheet is in Finnish: it is the document's abstract.
 
 ## The rules
 
@@ -43,12 +44,12 @@ Please edit only `defect`, `label` and `note`, and keep every other column and r
 
 ## Before you start
 
-- If you labelled the gold set of either pack, please leave this sheet to another reader.
+- You can take one sheet or both.
+- If you labelled the gold set of a pack, please leave that pack's sheet to another reader.
 - Please fill in your sheet before you open other readers' sheets on the issue.
 
 ## Send it back
 
-Attach the filled CSV in a comment on the reader issue of this fork
-([issues](https://github.com/aneeshads/era-v5-lab/issues)), with the date you read it. Please don't post it in the lab
-repo or a chat channel. The text comes from the public FineMath and FinePDFs datasets. This branch is for the reader
+Attach each filled CSV in a comment on [issue #2](https://github.com/aneeshads/era-v5-lab/issues/2) of this fork, with
+the date you read it. Please don't post it in the lab repo or a chat channel. The text comes from the public FineMath and FinePDFs datasets. This branch is for the reader
 only and is not part of the lab repo.
