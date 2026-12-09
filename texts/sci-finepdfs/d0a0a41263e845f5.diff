@@ -1,0 +1,37 @@
+--- d0a0a41263e845f5 raw
++++ d0a0a41263e845f5 cleaned (v1.5 caabce25)
+@@ -142,3 +142,3 @@
+ 
+-![Biotin](image)
++Biotin
+ 
+@@ -201,3 +201,3 @@
+ 
+-![Folate](image)
++Folate
+ 
+@@ -205,3 +205,3 @@
+ 
+-![Tetrahydrofolate](image)
++Tetrahydrofolate
+ 
+@@ -209,3 +209,3 @@
+ 
+-![5-methyl tetrahydrofolate](image)
++5-methyl tetrahydrofolate
+ 
+@@ -247,3 +247,3 @@
+ 
+-![Ascorbic acid](image1.png)
++Ascorbic acid
+ 
+@@ -251,3 +251,3 @@
+ 
+-![Dehydroascorbic acid](image2.png)
++Dehydroascorbic acid
+ 
+@@ -255,3 +255,3 @@
+ 
+-![2, 3-Diketogulonic acid](image3.png)
++2, 3-Diketogulonic acid
+ 

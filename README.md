@@ -5,13 +5,34 @@ test allows ([#1609](https://github.com/theschoolofai/era-v5-lab/pull/1609)). TS
 asked for a second reader's check, the same check that [#1449](https://github.com/theschoolofai/era-v5-lab/pull/1449)
 records for en-nemotroncc. These sheets are that check, one for each pack.
 
-| Sheet | Pack | Documents | Rows |
-|---|---|---|---|
-| [`math-finemath_reading_sheet.csv`](math-finemath_reading_sheet.csv) | `math-finemath` | 2 of its 86 gold documents | 2 |
-| [`sci-finepdfs_reading_sheet.csv`](sci-finepdfs_reading_sheet.csv) | `sci-finepdfs` | 5 of its 202 gold documents | 12 |
+| Sheet | Pack | Documents | Rows | Whole texts | Words to read |
+|---|---|---|---|---|---|
+| [`math-finemath_reading_sheet.csv`](math-finemath_reading_sheet.csv) | `math-finemath` | 2 of its 86 gold documents | 2 | [`texts/math-finemath/`](texts/math-finemath) | about 370 |
+| [`sci-finepdfs_reading_sheet.csv`](sci-finepdfs_reading_sheet.csv) | `sci-finepdfs` | 5 of its 202 gold documents | 12 | [`texts/sci-finepdfs/`](texts/sci-finepdfs) | about 23,400 |
 
 Each row is one change. A fixed document has one row for each changed line. A dropped document has one row with its
-whole text. Every change that the cleaner makes to these 7 documents is a row, and nothing else in them changes.
+whole text.
+
+## The whole texts
+
+For each document, `texts/<pack>/` holds:
+
+- `<doc_id>_raw.txt`: the document as the gold set has it;
+- `<doc_id>_cleaned.txt`: the document after cleaner v1.5 (fixed documents only);
+- `<doc_id>.diff`: every line that the cleaner changes, with one line of context (fixed documents only).
+
+## The 4 checks
+
+These are the checks of #1449, for each document.
+
+| # | Column | Answered | For a fix | For a drop |
+|---|---|---|---|---|
+| 1 | `doc_clean` | once, on the document's first row | Apart from the cleaner's changes, the document is clean. | The document is clean. |
+| 2 | `only_these_changes` | once, on the document's first row | The `.diff` file shows only the changes in this sheet's rows. | `n/a` |
+| 3 | `defect` | on every row | The `before` text has the defect the rule targets. | The document has the defect the rule targets. |
+| 4 | `label` | on every row | `right` if the `after` text is what the writer meant, `harm` if the rule damaged it | `right` if the whole document should go, `harm` if it should stay |
+
+The other rows of a document say `see row N` in columns 1 and 2. Leave them as they are.
 
 ## How to read a row
 
@@ -20,7 +41,8 @@ whole text. Every change that the cleaner makes to these 7 documents is a row, a
 - `⏎` is a line break.
 - `rule` is the cleaner rule that makes the change. `v15_action` is what cleaner v1.5 does to the whole document:
   `fix` (kept, with the change) or `drop`.
-- The text of row 3 of the sci-finepdfs sheet is in Finnish: it is the document's abstract.
+- The text of row 3 of the sci-finepdfs sheet is in Finnish. That document (`920855df51f37db8`) is in English, apart
+  from its Finnish abstract (lines 17 to 20) and the title of one Finnish reference.
 
 ## The rules
 
@@ -36,11 +58,13 @@ whole text. Every change that the cleaner makes to these 7 documents is a row, a
 
 | Column | Write |
 |---|---|
-| `defect` | `yes` if the `before` text has the defect the rule targets, `no` if it doesn't, `unsure` if you can't tell |
-| `label` | For a fix: `right` if the `after` text is what the writer meant, `harm` if the rule damaged it, `unsure` if you can't tell. For a drop: `right` if the whole document should go, `harm` if it should stay, `unsure` if you can't tell |
+| `doc_clean` | `yes`, `no` or `unsure` |
+| `only_these_changes` | `yes`, `no` or `unsure` |
+| `defect` | `yes`, `no` or `unsure` |
+| `label` | `right`, `harm` or `unsure` |
 | `note` | optional: why, if you wrote `no`, `harm` or `unsure` |
 
-Please edit only `defect`, `label` and `note`, and keep every other column and row as it is.
+Please edit only these 5 columns, and keep every other column and row as it is.
 
 ## Before you start
 
@@ -51,5 +75,5 @@ Please edit only `defect`, `label` and `note`, and keep every other column and r
 ## Send it back
 
 Attach each filled CSV in a comment on [issue #2](https://github.com/aneeshads/era-v5-lab/issues/2) of this fork, with
-the date you read it. Please don't post it in the lab repo or a chat channel. The text comes from the public FineMath and FinePDFs datasets. This branch is for the reader
-only and is not part of the lab repo.
+the date you read it. Please don't post it in the lab repo or a chat channel. The text comes from the public FineMath
+and FinePDFs datasets. This branch is for the reader only and is not part of the lab repo.
