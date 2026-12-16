@@ -1,0 +1,29 @@
+$ python3 -B teams/01-data-a/dedup/confirm_matrix.py --results out/overlap_tsai --docs out/overlap_tsai/overlap_docs.parquet --out out/cm_docs
+PASS  overlap run status is complete                                            complete
+PASS  the packs equal the config's expected_packs                               38 packs
+PASS  overlap_pairs.csv: SHA-256 and size equal the summary                     6,739,846 bytes, sha256 699f2a87bd5f90f4b2d8110c6e0f8b49405f9ccdf363336acc9ace3696230f60
+PASS  overlap_docs.parquet: SHA-256 and size equal the summary                  34,454,169 bytes, sha256 15ed5627f10fe220623275331eeb0701186f57c4c694a1496f736f0593d67c9c
+PASS  overlap_by_pack.csv: SHA-256 and size equal the summary                   238,212 bytes, sha256 1a1b409c122d57083a87ade36a534a7483a0d1e76f74e58a0ecf0db0e03b0a89
+PASS  overlap_histogram.csv: SHA-256 and size equal the summary                 1,694 bytes, sha256 e2558a34aa961528a4f6e945afc987b5dc8839b3b3f220cd512a59dfa2be342b
+PASS  overlap_matches.csv: SHA-256 and size equal the summary                   205,749 bytes, sha256 a3ecfba78e450e60488b5f82d2b562e4fc1cef08012ad100469ae2efb4e18c1b
+PASS  overlap_matrix.csv: SHA-256 and size equal the summary                    19,866 bytes, sha256 2a049f187456278d9ebab5839fb351efaecc9c16bdae852bc4048aed9b7295bd
+PASS  overlap_matrix_counts.csv: SHA-256 and size equal the summary             52,511 bytes, sha256 cef888f81439bd0a943bed83ed7ec25d7b68e808702286f8bea066bbb060b523
+PASS  overlap_docs.parquet SHA-256 equals the summary                           15ed5627f10fe220623275331eeb0701186f57c4c694a1496f736f0593d67c9c (summary 15ed5627f10fe220623275331eeb0701186f57c4c694a1496f736f0593d67c9c)
+PASS  overlap_docs.parquet has one entry per document                           1,416,236 rows
+PASS  every matched row is in the pack that overlap_matches.csv names           2,711 matches, 2,436 distinct rows, 0 mismatches
+PASS  every stage label agrees with its packs                                   0 disagree
+PASS  no document is matched with itself                                        
+PASS  rule counts equal qualifying_pairs_by_rule                                {'H1': 98, 'H2': 2613}
+PASS  rebuilt overlap_matrix.csv is byte-identical to the returned file         sha256 2a049f187456278d9ebab5839fb351efaecc9c16bdae852bc4048aed9b7295bd
+PASS  rebuilt overlap_matrix_counts.csv is byte-identical to the returned file  sha256 cef888f81439bd0a943bed83ed7ec25d7b68e808702286f8bea066bbb060b523
+PASS  overlap_matrix.csv is packs x packs, in sorted order                      38 rows x 38 columns
+PASS  overlap_matrix_counts.csv has one cell per pair of packs                  1,444 cells (38 x 38)
+PASS  every denominator equals its pack's document count                        0 differ
+PASS  every share equals matched / total (10 decimals)                          0 differ
+FAIL  no H1 pair holds an empty document (no shingles)                          7 empty documents; H1 pairs with one: 21 (a run from before the empty-key rule)
+
+21 of 22 checks passed; wrote out/cm_docs/confirmation.json and the rebuilt matrices
+real 0.81
+user 0.74
+sys 0.10
+exit 1

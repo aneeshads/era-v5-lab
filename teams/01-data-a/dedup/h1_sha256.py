@@ -162,7 +162,7 @@ def main():
         "duplicate_groups": len(groups),
         "cross_folder_groups": sum(len({docs[i][0] for i in ix}) > 1 for ix in groups.values()),
         "documents_in_duplicate_groups": in_groups,
-        "empty_key_documents": sum(d[4] == EMPTY_KEY_SHA256_HEX for d in docs),
+        "empty_key_documents": len(by_hash.get(EMPTY_KEY_SHA256_HEX, ())),
         "extra_copies": in_groups - len(groups),
         "duplicate_pairs": n_pairs,
         "duplicate_pairs_same_doc_id": same_id_pairs,

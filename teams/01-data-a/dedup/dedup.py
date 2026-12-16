@@ -7,10 +7,10 @@ TSAI filters the cleaned data with remove_list.csv (dedup_design_v1.md, "Pipelin
 
 EMPTY DOCUMENTS
 ===============
-A document with no shingles (overlap_docs.parquet "shingles" = 0) is empty after normalisation. All such documents share
-one H1 key, so overlap.py reports them as exact copies of each other, but they are not duplicates: cleaning emptied them
-without dropping them. Their matches are set aside before clustering, nothing is removed for them, and they are listed
-in empty_documents.csv for the cleaning team.
+A document with no shingles (overlap_docs.parquet "shingles" = 0) is empty after normalisation: its H1 key is empty. It
+is not a duplicate: cleaning emptied it without dropping it. Since #2158 an empty key matches nothing in the overlap
+tools; a run made before that reported all such documents as exact copies of each other. Any match of theirs is set
+aside before clustering, nothing is removed for them, and they are listed in empty_documents.csv for the cleaning team.
 
 THE RULES (source_priority_v1.md), applied in order to each cluster
 =====================================================================

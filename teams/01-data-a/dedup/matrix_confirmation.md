@@ -92,7 +92,9 @@ same function `overlap.py` used to write the returned matrix. It does this:
 5. Checks the content: 38 × 38 with packs in sorted order, every denominator equal to the pack's document count, every
    share equal to matched ÷ total to 10 decimals.
 6. Finds the group of empty documents (the H1 group whose size equals `empty_documents`) and rebuilds the matrix
-   without the pairs inside it, for review.
+   without the pairs inside it, for review. That is for a run made before the empty-key rule (#2158), such as TSAI's
+   38-pack run. A run made after it has `empty_key_documents` in its summary. For such a run, step 6 checks that this
+   count equals `empty_documents` and, with `--docs`, that no H1 pair holds an empty document. It takes no group out.
 
 **Row → pack map.** `overlap.py` numbers documents 0 to N−1 in the order it reads the parts, and that order is the
 part list in `overlap_summary.json` (`inputs.parts`), so step 2 rebuilds the map from that list, keeping one entry per
@@ -270,7 +272,8 @@ python3 -B -m pytest teams/01-data-a/dedup/tests/test_confirm_matrix.py -q -p no
 ```
 
 Result on 15 Nov 2026 (macOS arm64, Python 3.12.10, pytest 9.1.1): **12 passed in 0.86 s.** The row maps themselves
-(`RowRuns`, `read_docs`) are tested in `tests/test_overlap_report.py`: 9 passed in 0.54 s.
+(`RowRuns`, `read_docs`) are tested in `tests/test_overlap_report.py`: 9 passed in 0.54 s. With tests 13 to 17 for the
+empty-key rule, on 16 Dec 2026 (one laptop, CPU, Python 3.12.10, pytest 9.1.1): **17 passed in 0.68 s.**
 
 **The made-up run.** Every test builds it in a temporary folder, so nothing in the real repository is touched:
 - **Documents:** 9 in 2 packs. `en-a` has train rows 0–3 and held-out row 7; `en-b` has train rows 4–6 and held-out
@@ -296,6 +299,11 @@ Each test then changes one thing and checks that the script reacts correctly.
 | 10 | `test_docs_parquet_with_rows_out_of_order_returns_2` | `--docs` with a parquet whose first two rows are swapped (hash updated to match) | The run stops with exit code 2, since the map needs rows 0..N−1 in order. |
 | 11 | `test_missing_input_returns_2` | The counts file is deleted | The run stops with exit code 2 before any check. |
 | 12 | `test_out_must_be_inside_out` | `--out elsewhere` | Writing outside `out/` is refused, as `JOB_REQUEST.md` requires. |
+| 13 | `test_a_run_from_before_the_empty_key_rule_passes_with_docs_too` | As test 6, with `--docs` and a parquet in which rows 0, 1 and 4 have no shingles | A run from before the empty-key rule (#2158), such as TSAI's 38-pack run, still passes on the `--docs` route, and its group is still reported. |
+| 14 | `test_empty_documents_in_no_h1_pair_pass_with_docs` | A run made after the rule (`empty_key_documents` = 3): rows 0, 1 and 4 have no shingles, and no H1 pair holds one | Every check passes with `--docs`. |
+| 15 | `test_after_the_empty_key_rule_a_real_h1_group_the_size_of_the_empty_documents_is_kept` | A run made after the rule, with 2 empty documents and the real exact pair of rows 2 and 5 | Nothing fails and no group is taken out: a real group of that size is not mistaken for the empty documents. |
+| 16 | `test_after_the_empty_key_rule_an_h1_pair_with_an_empty_document_fails` | A run made after the rule, whose H1 pair of rows 0 and 1 holds two empty documents | Only "no H1 pair holds an empty document" fails. |
+| 17 | `test_after_the_empty_key_rule_a_different_empty_key_count_fails` | `empty_key_documents` = 2 with 3 empty documents | Only "every empty document is counted as an empty key" fails. |
 
 ## Limits
 

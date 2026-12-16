@@ -23,7 +23,8 @@ WHAT IT WRITES (in --out, default out/matrix_confirmation, inside out/)
 =======================================================================
   rebuilt/overlap_matrix.csv, rebuilt/overlap_matrix_counts.csv     the rebuilt matrix
   without_empty_documents/overlap_matrix*.csv                       the same, without the pairs inside the group of
-                                                                    empty documents (for review; not a replacement)
+                                                                    empty documents (for review; not a replacement;
+                                                                    only for a run from before the empty-key rule)
   confirmation.json                                                 every check and number
 Exit 0 when every check passes, 1 when one fails, 2 on unusable input.
 """
@@ -240,22 +241,16 @@ def main(argv=None):
         "train_heldout_pairs": sum(1 for a, b in pairs if {split_of(a), split_of(b)} == {"train", "heldout"}),
     }
 
-    # Step 6: the empty documents (no shingles) are in no H1 group; a run from before that rule had one group of them
+    # Step 6: the empty documents (no shingles). A run made before the empty-key rule (#2158) has them in one H1 group:
+    # it is found by its size, and the matrix is rebuilt without its pairs, for review. A run made after the rule writes
+    # empty_key_documents in its summary: that count must equal empty_documents, no H1 pair may hold an empty document
+    # (checked with --docs, which names the empty rows), and no group is taken out, since a real group can have that size.
     E = summary.get("empty_documents", 0)
     h1 = groups(p for p, m in zip(pairs, matches) if m["rule"] == "H1")
-    cand = [g for g in h1 if len(g) == E] if E >= 2 else []
-    empty = {"empty_documents": E, "h1_groups": len(h1), "h1_group_sizes": dict(sorted(Counter(map(len, h1)).items()))}
-    if docs:
-        import numpy as np
-        import pyarrow.parquet as pq
-        zero = set(np.flatnonzero(pq.read_table(docs, columns=["shingles"])["shingles"].to_numpy() == 0).tolist())
-        in_h1 = [(a, b) for (a, b), m in zip(pairs, matches) if m["rule"] == "H1" and (a in zero or b in zero)]
-        checks.add("no H1 pair holds an empty document (no shingles)", not in_h1,
-                   f"{len(zero)} empty documents; H1 pairs with one: {len(in_h1)}"
-                   + (" (a run from before the empty-key rule)" if in_h1 else ""))
-    else:
-        checks.add("no H1 group has the size of the empty documents (by size: --docs not given)", not cand,
-                   f"{E} empty documents; H1 groups of that size: {len(cand)}")
+    after_rule = "empty_key_documents" in summary
+    cand = [g for g in h1 if len(g) == E] if E >= 2 and not after_rule else []
+    empty = {"empty_documents": E, "h1_groups": len(h1), "h1_group_sizes": dict(sorted(Counter(map(len, h1)).items())),
+             "run": "after the empty-key rule" if after_rule else "before the empty-key rule"}
     if len(cand) == 1:
         eg = set(cand[0])
         kept = [p for p in pairs if not (p[0] in eg and p[1] in eg)]
@@ -269,6 +264,22 @@ def main(argv=None):
             "changed_cells": [{"from": a, "to": b, "before": cnt[a, b][0], "after": after[a, b][0], "total": cnt[a, b][1]}
                               for a, b in sorted(cnt) if cnt[a, b][0] != after[a, b][0]],
         })
+    if not after_rule:
+        checks.add("the empty documents form exactly one H1 group", E < 2 or len(cand) == 1,
+                   f"{E} empty documents; H1 groups of that size: {len(cand)}")
+    else:
+        K = summary["empty_key_documents"]
+        checks.add("every empty document is counted as an empty key", K == E,
+                   f"{E} empty documents; empty_key_documents: {K}")
+        if docs:
+            import numpy as np
+            import pyarrow.parquet as pq
+            zero = pq.read_table(docs, columns=["shingles"])["shingles"].to_numpy() == 0
+            ab = np.asarray(pairs, dtype=np.int64).reshape(-1, 2)
+            is_h1 = np.asarray([m["rule"] for m in matches]) == "H1"
+            in_h1 = int((is_h1 & (zero[ab[:, 0]] | zero[ab[:, 1]])).sum()) if len(ab) else 0
+            checks.add("no H1 pair holds an empty document (no shingles)", in_h1 == 0,
+                       f"{int(zero.sum())} empty documents; H1 pairs with one: {in_h1}")
     report["empty_document_group"] = empty
 
     report["checks"] = checks.items

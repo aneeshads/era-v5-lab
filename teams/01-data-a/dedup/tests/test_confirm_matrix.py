@@ -29,9 +29,11 @@ def row_packs(parts):
     return [pack for _, pack, n in parts for _ in range(n)]
 
 
-def make_run(root, parts=PARTS, matches=MATCHES, empty=0, list_parts=None, docs=False, empty_rows=()):
+def make_run(root, parts=PARTS, matches=MATCHES, empty=0, list_parts=None, docs=False, empty_rows=(), empty_key=None):
     """A returned overlap run in root/res. list_parts: the part order written to the summary (default: parts).
-    empty_rows: the rows with no shingles (an empty key), written to overlap_docs.parquet when docs is set."""
+    empty_rows: the rows with no shingles (an empty key), written to overlap_docs.parquet when docs is set.
+    empty_key: empty_key_documents in the summary, as a run made after the empty-key rule writes it (None: a run from
+    before the rule, with no such field)."""
     res = root / "res"
     res.mkdir(parents=True, exist_ok=True)
     packs = row_packs(parts)
@@ -66,6 +68,8 @@ def make_run(root, parts=PARTS, matches=MATCHES, empty=0, list_parts=None, docs=
         "qualifying_pairs_by_rule": {r: sum(1 for m in matches if m[2] == r) for r in sorted({m[2] for m in matches})},
         "outputs": {n: {"bytes": (res / n).stat().st_size, "sha256": sha(res / n)} for n in names},
     }
+    if empty_key is not None:
+        summary["empty_key_documents"] = empty_key
     (res / "overlap_summary.json").write_text(json.dumps(summary), encoding="utf-8")
     return res
 
@@ -135,12 +139,12 @@ def test_part_counts_that_disagree_with_the_summary_fail(repo):
     assert code == 1 and "per-pack train / held-out counts from the parts equal the summary (pack_id based)" in failed
 
 
-def test_a_run_from_before_the_empty_key_rule_is_reported_and_its_empty_group_removed_for_review(repo):
-    # Rows 0, 1 (en-a) and 4 (en-b) are empty: one complete H1 group of 3 (a run from before the fix), plus one real H2.
+def test_empty_document_group_is_reported_and_removed_for_review(repo):
+    # Rows 0, 1 (en-a) and 4 (en-b) are empty: one complete H1 group of 3, plus one real H2 pair.
     matches = [(0, 1, "H1", 1.0), (0, 4, "H1", 1.0), (1, 4, "H1", 1.0), (2, 3, "H2", 0.9)]
-    res = make_run(repo, matches=matches, empty=3, docs=True, empty_rows=(0, 1, 4))
-    code, report, failed = run(repo, res, "--docs", str(res / "overlap_docs.parquet"))
-    assert code == 1 and failed == {"no H1 pair holds an empty document (no shingles)"}
+    res = make_run(repo, matches=matches, empty=3)
+    code, report, failed = run(repo, res)
+    assert code == 0 and not failed
     e = report["empty_document_group"]
     assert [r["row"] for r in e["rows"]] == [0, 1, 4]
     assert e["pairs_inside_group"] == 3 and e["cross_pack_pairs_inside_group"] == 2
@@ -149,20 +153,10 @@ def test_a_run_from_before_the_empty_key_rule_is_reported_and_its_empty_group_re
     assert (repo / "out/matrix_confirmation/without_empty_documents/overlap_matrix_counts.csv").is_file()
 
 
-def test_empty_documents_in_no_h1_pair_pass_with_docs(repo):
-    # the rule now: rows 0, 1 and 4 are empty and no H1 pair holds one of them
-    res = make_run(repo, matches=[(2, 5, "H1", 1.0), (3, 7, "H2", 0.85)], empty=3, docs=True, empty_rows=(0, 1, 4))
-    code, report, failed = run(repo, res, "--docs", str(res / "overlap_docs.parquet"))
-    assert code == 0 and not failed
-    assert report["empty_document_group"]["h1_groups"] == 1
-
-
-def test_without_docs_an_h1_group_the_size_of_the_empty_documents_fails(repo):
-    # no --docs: only the sizes are known, so a group of 3 H1 documents with 3 empty documents is flagged
-    matches = [(0, 1, "H1", 1.0), (0, 4, "H1", 1.0), (1, 4, "H1", 1.0)]
-    res = make_run(repo, matches=matches, empty=3)
+def test_empty_documents_without_one_group_fail(repo):
+    res = make_run(repo, empty=3)                       # 3 empty documents reported, but no H1 group of 3
     code, _, failed = run(repo, res)
-    assert code == 1 and "no H1 group has the size of the empty documents (by size: --docs not given)" in failed
+    assert code == 1 and "the empty documents form exactly one H1 group" in failed
 
 
 def test_docs_parquet_route(repo):
@@ -203,3 +197,49 @@ def test_out_must_be_inside_out(repo):
     with pytest.raises(SystemExit) as e:
         confirm_matrix.main(["--results", str(res), "--out", "elsewhere"])
     assert e.value.code == 2
+
+
+# The empty-key rule (#2158): an overlap run made after it writes empty_key_documents in its summary, and an empty key
+# matches nothing. A run from before it (no such field) is checked as above.
+EMPTY_GROUP = [(0, 1, "H1", 1.0), (0, 4, "H1", 1.0), (1, 4, "H1", 1.0), (2, 3, "H2", 0.9)]
+
+
+def test_a_run_from_before_the_empty_key_rule_passes_with_docs_too(repo):
+    # as TSAI's 38-pack run: its empty documents form one H1 group, which --docs does not turn into a failure
+    res = make_run(repo, matches=EMPTY_GROUP, empty=3, docs=True, empty_rows=(0, 1, 4))
+    code, report, failed = run(repo, res, "--docs", str(res / "overlap_docs.parquet"))
+    assert code == 0 and not failed
+    e = report["empty_document_group"]
+    assert e["run"] == "before the empty-key rule" and [r["row"] for r in e["rows"]] == [0, 1, 4]
+
+
+def test_empty_documents_in_no_h1_pair_pass_with_docs(repo):
+    # the rule now: rows 0, 1 and 4 are empty and no H1 pair holds one of them
+    res = make_run(repo, matches=[(2, 5, "H1", 1.0), (3, 7, "H2", 0.85)], empty=3, docs=True, empty_rows=(0, 1, 4),
+                   empty_key=3)
+    code, report, failed = run(repo, res, "--docs", str(res / "overlap_docs.parquet"))
+    assert code == 0 and not failed
+    assert report["empty_document_group"]["h1_groups"] == 1
+
+
+def test_after_the_empty_key_rule_a_real_h1_group_the_size_of_the_empty_documents_is_kept(repo):
+    # 2 empty documents and the real exact pair 2~5 (a group of 2): nothing is flagged and no group is taken out
+    res = make_run(repo, empty=2, empty_key=2)
+    code, report, failed = run(repo, res)
+    assert code == 0 and not failed
+    e = report["empty_document_group"]
+    assert e["run"] == "after the empty-key rule" and "rows" not in e
+    assert not (repo / "out/matrix_confirmation/without_empty_documents").exists()
+
+
+def test_after_the_empty_key_rule_an_h1_pair_with_an_empty_document_fails(repo):
+    res = make_run(repo, matches=[(0, 1, "H1", 1.0), (2, 5, "H1", 1.0)], empty=3, docs=True, empty_rows=(0, 1, 4),
+                   empty_key=3)
+    code, _, failed = run(repo, res, "--docs", str(res / "overlap_docs.parquet"))
+    assert code == 1 and failed == {"no H1 pair holds an empty document (no shingles)"}
+
+
+def test_after_the_empty_key_rule_a_different_empty_key_count_fails(repo):
+    res = make_run(repo, empty=3, empty_key=2)
+    code, _, failed = run(repo, res)
+    assert code == 1 and failed == {"every empty document is counted as an empty key"}

@@ -318,7 +318,8 @@ def main():
     output_bytes = sum(v["bytes"] for v in files.values())
     returned_bytes = sum(v["bytes"] for v in files.values() if v["returned"])
     output_mb = round(output_bytes / (1 << 20), 1)
-    h1 = [n for h, n in Counter(sha).items() if n > 1 and h != EMPTY_KEY_SHA256_HEX]   # an empty key is in no group
+    copies = Counter(sha)
+    h1 = [n for h, n in copies.items() if n > 1 and h != EMPTY_KEY_SHA256_HEX]   # an empty key is in no group
     per_split = Counter((d[0], d[1]) for d in docs)
     summary = {
         "status": "complete",
@@ -336,7 +337,7 @@ def main():
         "h1_exact_groups": len(h1),
         "documents_in_h1_exact_groups": sum(h1),
         "empty_documents": len(empty),
-        "empty_key_documents": sum(h == EMPTY_KEY_SHA256_HEX for h in sha),
+        "empty_key_documents": copies[EMPTY_KEY_SHA256_HEX],
         "distinct_shingles": distinct,
         "shingles_in_2_or_more_documents": len(shared),
         "pairs_compared": total,

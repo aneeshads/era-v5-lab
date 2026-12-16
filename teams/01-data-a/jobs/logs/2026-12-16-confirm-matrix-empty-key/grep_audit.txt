@@ -1,0 +1,7 @@
+# Added lines of this branch (against d190c6b6), the speed-rule grep patterns
+$ grep -nE '\.item\(\)|\.cpu\(\)|\.tolist\(\)|\.numpy\(\)|nonzero|torch\.unique|masked_select|synchronize|empty_cache|for .* in ' (on the + lines of the diff)
++    cand = [g for g in h1 if len(g) == E] if E >= 2 and not after_rule else []
++            is_h1 = np.asarray([m["rule"] for m in matches]) == "H1"
++aside before clustering, nothing is removed for them, and they are listed in empty_documents.csv for the cleaning team.
++    h1 = [n for h, n in copies.items() if n > 1 and h != EMPTY_KEY_SHA256_HEX]   # an empty key is in no group
++    assert e["run"] == "before the empty-key rule" and [r["row"] for r in e["rows"]] == [0, 1, 4]

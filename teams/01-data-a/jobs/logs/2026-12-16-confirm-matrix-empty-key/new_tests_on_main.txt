@@ -1,0 +1,8 @@
+# this branch's tests/test_confirm_matrix.py, run against confirm_matrix.py of main 8efea321
+$ python3 -B -m pytest teams/01-data-a/dedup/tests/test_confirm_matrix_branch.py -q -p no:cacheprovider --tb=line -rf
+FAILED teams/01-data-a/dedup/tests/test_confirm_matrix_branch.py::test_a_run_from_before_the_empty_key_rule_passes_with_docs_too
+FAILED teams/01-data-a/dedup/tests/test_confirm_matrix_branch.py::test_empty_documents_in_no_h1_pair_pass_with_docs
+FAILED teams/01-data-a/dedup/tests/test_confirm_matrix_branch.py::test_after_the_empty_key_rule_a_real_h1_group_the_size_of_the_empty_documents_is_kept
+FAILED teams/01-data-a/dedup/tests/test_confirm_matrix_branch.py::test_after_the_empty_key_rule_an_h1_pair_with_an_empty_document_fails
+FAILED teams/01-data-a/dedup/tests/test_confirm_matrix_branch.py::test_after_the_empty_key_rule_a_different_empty_key_count_fails
+5 failed, 12 passed in 4.85s

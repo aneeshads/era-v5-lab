@@ -1,0 +1,17 @@
+# TSAI's 38-pack overlap run (out/overlap_tsai), confirm_matrix.py of main 8efea321 and of this branch
+## nodocs
+check lines: the same 22, all PASS
+byte for byte the same: rebuilt/overlap_matrix.csv
+byte for byte the same: rebuilt/overlap_matrix_counts.csv
+byte for byte the same: without_empty_documents/overlap_matrix.csv
+byte for byte the same: without_empty_documents/overlap_matrix_counts.csv
+confirmation.json: the same apart from empty_document_group: True
+empty_document_group: the same keys and values, plus {'run': 'before the empty-key rule'} ; the rest the same: True
+## docs
+check lines: the same 22, all PASS
+byte for byte the same: rebuilt/overlap_matrix.csv
+byte for byte the same: rebuilt/overlap_matrix_counts.csv
+byte for byte the same: without_empty_documents/overlap_matrix.csv
+byte for byte the same: without_empty_documents/overlap_matrix_counts.csv
+confirmation.json: the same apart from empty_document_group: True
+empty_document_group: the same keys and values, plus {'run': 'before the empty-key rule'} ; the rest the same: True
